@@ -58,6 +58,12 @@ ascent-companion/
 ├── lib/                          # adapters, utils, config (no business rules)
 │   ├── supabase/
 │   ├── openai/
+│   │   └── prompts/              # version-controlled system prompts (see §7)
+│   │       ├── career/
+│   │       ├── healthcare/
+│   │       ├── research/
+│   │       ├── community/
+│   │       └── shared/
 │   ├── rag/
 │   └── env.ts                    # typed environment validation
 ├── services/                     # domain logic & orchestration
@@ -71,6 +77,7 @@ ascent-companion/
 ├── supabase/                     # migrations, seed, config
 ├── public/                       # static assets
 └── docs/                         # product & engineering documentation
+    └── decisions/                # Architecture Decision Records (ADRs)
 ```
 
 ### 2.2 Ownership Rules
@@ -80,7 +87,7 @@ ascent-companion/
 | `app/` | Routing, layouts, page composition, Route Handlers | Business logic, direct SDK calls |
 | `features/` | Pillar-specific UI, local components, feature hooks | Generic primitives |
 | `components/` | Shared, reusable UI | Pillar-specific workflows |
-| `lib/` | Clients, utils, env, low-level adapters | Domain orchestration |
+| `lib/` | Clients, utils, env, prompts, low-level adapters | Domain orchestration |
 | `services/` | Business rules, auth checks, AI/RAG orchestration | React components |
 | `types/` | Cross-cutting types and DTOs | Component-only prop types |
 
@@ -352,9 +359,96 @@ In **production**, omit stack traces and internal details. In **development**, o
 
 ---
 
-## 7. Error Handling
+## 7. Prompt Engineering Standards
 
-### 7.1 Layers
+System prompts and prompt templates are **production code**. They shape AI behavior, safety boundaries, and member trust—especially for healthcare and research surfaces. Treat them with the same rigor as Route Handlers and services.
+
+### 7.1 Location & Version Control
+
+- All prompts live in **version-controlled files** under:
+
+```
+lib/openai/prompts/
+├── career/
+│   └── career-coach.ts
+├── healthcare/
+│   └── navigation-assistant.ts
+├── research/
+│   └── evidence-summary.ts
+├── community/
+│   └── community-guide.ts
+└── shared/
+    └── educational-disclaimer.ts
+```
+
+- **Never embed prompts inside React components**, Route Handlers, or `page.tsx` files.
+- **One prompt per file** — each file exports a single primary prompt builder or template (shared fragments may import from `shared/`).
+- Prompt files are imported by `services/` or `lib/openai/` adapters only—not by client components.
+
+### 7.2 File Conventions
+
+| Rule | Example |
+|------|---------|
+| kebab-case filename | `career-coach.ts` |
+| One primary export per file | `export function buildCareerCoachPrompt(...)` |
+| Pillar subfolder | `lib/openai/prompts/career/` |
+| Shared safety/disclaimer copy | `lib/openai/prompts/shared/` |
+| TypeScript only | `.ts` — not `.md` or inline strings in UI |
+
+### 7.3 Prompt Content Requirements
+
+Every pillar prompt file must:
+
+1. **Reinforce the educational boundary** — no diagnosis, prescription, or treatment recommendations.
+2. **State the assistant’s role** in plain language (career coach, navigation explainer, etc.).
+3. **Instruct citation behavior** for research and healthcare factual claims (when RAG is enabled).
+4. **Prefer structured sections** — system role, constraints, output format, refusal rules.
+5. **Avoid member PII in the template itself** — inject user context at runtime from validated server data only.
+
+### 7.4 Change Process
+
+| Rule | Detail |
+|------|--------|
+| **Pull request required** | All prompt changes go through PR review—no direct edits on `main`. |
+| **Safety review** | Healthcare and research prompts require explicit review for clinical boundary language. |
+| **Describe intent in PR** | Explain what behavior changes and which eval cases were checked. |
+| **No drive-by prompt edits** | Do not combine unrelated prompt changes with feature work in the same PR when avoidable. |
+| **Link to issues/ADRs** | Reference ADR or issue when changing fundamental AI behavior. |
+
+### 7.5 Review Checklist (Prompt PRs)
+
+- [ ] Prompt lives under `lib/openai/prompts/{pillar}/`
+- [ ] Not imported from any `'use client'` file
+- [ ] Educational disclaimer and refusal rules present (healthcare/research)
+- [ ] No hard-coded user health data in the template
+- [ ] PR description explains expected behavior change
+- [ ] Manual or eval smoke test described in PR
+
+### 7.6 Example File Shape
+
+```ts
+// lib/openai/prompts/career/career-coach.ts
+
+type CareerCoachPromptInput = {
+  displayName?: string
+}
+
+export function buildCareerCoachSystemPrompt(input: CareerCoachPromptInput): string {
+  return [
+    "You are an AI career coach for Ascent Companion.",
+    "Provide educational career guidance only—not medical or legal advice.",
+    // ... constraints, tone, refusal rules ...
+  ].join("\n")
+}
+```
+
+Services assemble the final message list (system + history + RAG context) and pass it to the OpenAI client.
+
+---
+
+## 8. Error Handling
+
+### 8.1 Layers
 
 | Layer | Responsibility |
 |-------|----------------|
@@ -364,7 +458,7 @@ In **production**, omit stack traces and internal details. In **development**, o
 | **`error.tsx`** | Segment-level fallback for unexpected render errors |
 | **`not-found.tsx`** | 404 for missing routes/resources |
 
-### 7.2 Domain Errors (Services)
+### 8.2 Domain Errors (Services)
 
 Define typed errors in `lib/errors.ts` or `services/errors.ts`:
 
@@ -383,14 +477,14 @@ export class AppError extends Error {
 
 Services throw `AppError`; Route Handlers map to JSON responses.
 
-### 7.3 User-Facing Copy
+### 8.3 User-Facing Copy
 
 - **Calm and actionable** — especially on healthcare and AI failures.
 - **Never blame the user** for validation errors.
 - **Never expose** SQL, stack traces, model names as error codes to users.
 - Chat send failure: *“We couldn’t send your message. Please try again.”* — keep composer draft.
 
-### 7.4 AI Safety Errors
+### 8.4 AI Safety Errors
 
 When user requests diagnosis or treatment:
 
@@ -399,16 +493,16 @@ When user requests diagnosis or treatment:
 
 ---
 
-## 8. Logging
+## 9. Logging
 
-### 8.1 Principles
+### 9.1 Principles
 
 1. **Structured JSON** in production (when log aggregator added).
 2. **Never log secrets** — API keys, tokens, cookies, service role keys.
 3. **Minimize PHI/PII** — no full chat transcripts, health notes, or insurance IDs in production logs by default.
 4. **Include correlation** — `requestId`, `userId` (opaque UUID), `route`, `durationMs`, `errorCode`.
 
-### 8.2 Log Levels
+### 9.2 Log Levels
 
 | Level | Use |
 |-------|-----|
@@ -417,7 +511,7 @@ When user requests diagnosis or treatment:
 | `warn` | Recoverable issues, rate limits, upstream retries |
 | `error` | Failed requests, unhandled exceptions |
 
-### 8.3 Standard Log Fields
+### 9.3 Standard Log Fields
 
 ```ts
 {
@@ -431,25 +525,25 @@ When user requests diagnosis or treatment:
 }
 ```
 
-### 8.4 What Not to Log
+### 9.4 What Not to Log
 
 - Full user messages or assistant responses (production)
 - Environment variable values
 - Supabase JWTs or session tokens
 - Raw OpenAI API responses containing user health content
 
-### 8.5 Future: Observability
+### 9.5 Future: Observability
 
 - **Sentry** (or similar) for Phase 2+ — scrub sensitive fields before send.
 - Request ID propagated from middleware or generated per Route Handler.
 
 ---
 
-## 9. Accessibility
+## 10. Accessibility
 
 **Target:** [WCAG 2.2 Level AA](https://www.w3.org/WAI/WCAG22/quickref/) on auth, dashboard, chat, library, and marketing homepage.
 
-### 9.1 Required Practices
+### 10.1 Required Practices
 
 - Semantic HTML: `main`, `nav`, `header`, `footer`, heading hierarchy (`h1` → `h2` → `h3`, no skips).
 - **Skip link** to `#main-content` on marketing and app shells.
@@ -461,13 +555,13 @@ When user requests diagnosis or treatment:
 - Respect **`prefers-reduced-motion`** (see `motion-safe-*` utilities in `globals.css`).
 - Touch targets ≥ **44×44px** on mobile primary actions.
 
-### 9.2 Chat & AI Surfaces
+### 10.2 Chat & AI Surfaces
 
 - New assistant messages: `aria-live="polite"` with debounce to avoid screen reader spam during streaming.
 - Send button: disabled state during send; announce failures.
 - Do not trap focus except in modals/menus (mobile nav uses focus trap—return focus on close).
 
-### 9.3 PR Requirements for UI
+### 10.3 PR Requirements for UI
 
 - [ ] Keyboard-only walkthrough completed for new interactive flows
 - [ ] Heading order verified
@@ -478,9 +572,9 @@ See also: [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md)
 
 ---
 
-## 10. Testing Strategy
+## 11. Testing Strategy
 
-### 10.1 Test Pyramid
+### 11.1 Test Pyramid
 
 | Layer | Tool (planned) | Scope |
 |-------|----------------|-------|
@@ -491,7 +585,7 @@ See also: [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md)
 | **AI eval** | Script + rubric | Safety refusals, citation presence (Phase 2+) |
 | **Manual** | Checklist | a11y, tone, disclaimer visibility |
 
-### 10.2 What to Test
+### 11.2 What to Test
 
 **Always (when touching relevant code):**
 
@@ -512,7 +606,7 @@ See also: [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md)
 5. Diagnosis/treatment prompts refused.
 6. Research responses include citations when factual claims made.
 
-### 10.3 Test File Location
+### 11.3 Test File Location
 
 Colocate or mirror source:
 
@@ -527,7 +621,7 @@ Or:
 features/career/components/__tests__/coach-panel.test.tsx
 ```
 
-### 10.4 CI Requirements (Target)
+### 11.4 CI Requirements (Target)
 
 Every PR must pass:
 
@@ -540,7 +634,7 @@ npm run build
 
 E2E runs on `main` and/or nightly when Playwright credentials configured.
 
-### 10.5 Test Data
+### 11.5 Test Data
 
 - Separate Supabase project or local branch for integration tests.
 - **Never** run destructive tests against production.
@@ -548,9 +642,9 @@ E2E runs on `main` and/or nightly when Playwright credentials configured.
 
 ---
 
-## 11. Git Workflow
+## 12. Git Workflow
 
-### 11.1 Branching Model
+### 12.1 Branching Model
 
 **Trunk-based development** with short-lived feature branches:
 
@@ -558,7 +652,7 @@ E2E runs on `main` and/or nightly when Playwright credentials configured.
 - Feature branches — merge via PR after review + CI
 - No long-lived `develop` branch unless team size warrants it later
 
-### 11.2 Workflow Steps
+### 12.2 Workflow Steps
 
 1. Pull latest `main`.
 2. Create branch (see naming below).
@@ -569,7 +663,7 @@ E2E runs on `main` and/or nightly when Playwright credentials configured.
 7. Squash or merge per repo settings (prefer **squash** for clean history on feature branches).
 8. Delete branch after merge.
 
-### 11.3 Protected Branch Rules (Target)
+### 12.3 Protected Branch Rules (Target)
 
 - Require PR review (≥ 1 approval)
 - Require CI pass
@@ -578,7 +672,7 @@ E2E runs on `main` and/or nightly when Playwright credentials configured.
 
 ---
 
-## 12. Branch Naming
+## 13. Branch Naming
 
 Format:
 
@@ -604,7 +698,7 @@ Format:
 
 ---
 
-## 13. Commit Conventions
+## 14. Commit Conventions
 
 Use **[Conventional Commits](https://www.conventionalcommits.org/)**:
 
@@ -616,7 +710,7 @@ Use **[Conventional Commits](https://www.conventionalcommits.org/)**:
 [optional footer]
 ```
 
-### 13.1 Types
+### 14.1 Types
 
 | Type | Use |
 |------|-----|
@@ -630,11 +724,11 @@ Use **[Conventional Commits](https://www.conventionalcommits.org/)**:
 | `a11y` | Accessibility (allowed extension) |
 | `perf` | Performance |
 
-### 13.2 Scope (Optional)
+### 14.2 Scope (Optional)
 
 Use pillar or area: `feat(career):`, `fix(api):`, `docs(build-with-ascent):`
 
-### 13.3 Examples
+### 14.3 Examples
 
 ```
 feat(career): add conversation list to dashboard
@@ -644,7 +738,7 @@ a11y(marketing): improve mobile nav focus trap
 chore(deps): bump next to 15.5.21
 ```
 
-### 13.4 Rules
+### 14.4 Rules
 
 - Imperative mood: “add” not “added”
 - One logical change per commit when possible
@@ -654,7 +748,7 @@ chore(deps): bump next to 15.5.21
 
 ---
 
-## 14. Pull Request Template
+## 15. Pull Request Template
 
 Copy to `.github/pull_request_template.md` when enabling GitHub templates.
 
@@ -724,6 +818,7 @@ Closes #
 - [ ] Educational disclaimer preserved or added
 - [ ] No diagnosis/treatment language introduced
 - [ ] Citations required for new research/health factual claims
+- [ ] Prompt changes follow §7 (version-controlled, PR-reviewed)
 - [ ] N/A
 
 ## Documentation
@@ -741,11 +836,11 @@ Closes #
 
 ---
 
-## 15. Code Review Checklist
+## 16. Code Review Checklist
 
 Reviewers use this for every PR. Authors self-review before requesting review.
 
-### 15.1 General
+### 16.1 General
 
 - [ ] PR description explains **why**, not only what
 - [ ] Diff is focused; unrelated refactors removed
@@ -753,20 +848,20 @@ Reviewers use this for every PR. Authors self-review before requesting review.
 - [ ] `@/` imports used; no unnecessary `any`
 - [ ] No commented-out code or debug `console.log` left behind
 
-### 15.2 Architecture & Structure
+### 16.2 Architecture & Structure
 
 - [ ] Business logic in `services/`, not in components or Route Handlers
 - [ ] Supabase/OpenAI calls only in `lib/` adapters or `services/`
 - [ ] Feature code lives under correct `features/{pillar}/`
 - [ ] Shared UI promoted to `components/` only when used by 2+ features
 
-### 15.3 Server / Client
+### 16.3 Server / Client
 
 - [ ] `'use client'` used minimally and only where needed
 - [ ] No secrets or server-only imports in client bundles
 - [ ] Data fetched on server; serializable props to client islands
 
-### 15.4 API & Data
+### 16.4 API & Data
 
 - [ ] Auth verified on every protected Route Handler / Server Action
 - [ ] Input validated with Zod at boundary
@@ -774,33 +869,35 @@ Reviewers use this for every PR. Authors self-review before requesting review.
 - [ ] RLS enforced; ownership checked in service layer
 - [ ] No N+1 queries without justification
 
-### 15.5 AI & Safety (when applicable)
+### 16.5 AI, Prompts & Safety (when applicable)
 
-- [ ] Prompts live in versioned files under `lib/openai/prompts/`
+- [ ] Prompts live in `lib/openai/prompts/{pillar}/` — one prompt per file (see §7)
+- [ ] No prompts embedded in React components or client bundles
+- [ ] Prompt changes included in PR with behavior change described
 - [ ] Educational boundary preserved; refusals for clinical advice
 - [ ] Model output treated as untrusted for XSS (sanitize Markdown)
 - [ ] Streaming/disconnect handled gracefully
 
-### 15.6 UI & Accessibility
+### 16.6 UI & Accessibility
 
 - [ ] Matches [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) patterns
 - [ ] Responsive on mobile (320px+)
 - [ ] Keyboard and screen reader considerations addressed
 - [ ] Loading, empty, and error states handled
 
-### 15.7 Testing & Quality
+### 16.7 Testing & Quality
 
 - [ ] Lint, typecheck, build pass
 - [ ] Tests added/updated for non-trivial logic
 - [ ] No regression to auth or RLS isolation
 
-### 15.8 Security & Privacy
+### 16.8 Security & Privacy
 
 - [ ] No secrets in code or commits
 - [ ] Sensitive user content not logged
 - [ ] Rate limiting considered for new public/AI endpoints
 
-### 15.9 Documentation
+### 16.9 Documentation
 
 - [ ] Public API or route changes reflected in docs if user-facing
 - [ ] Complex logic has brief “why” comment where non-obvious
@@ -808,7 +905,7 @@ Reviewers use this for every PR. Authors self-review before requesting review.
 
 ---
 
-## 16. Local Development Commands
+## 17. Local Development Commands
 
 | Command | Purpose |
 |---------|---------|
@@ -823,7 +920,7 @@ Reviewers use this for every PR. Authors self-review before requesting review.
 
 ---
 
-## 17. Definition of Done
+## 18. Definition of Done
 
 A task is **done** when:
 
@@ -835,10 +932,114 @@ A task is **done** when:
 6. No secrets or inappropriate PHI in logs
 7. User-visible changes noted in `CHANGELOG.md`
 8. Docs updated if IA, API, or contributor workflow changed
+9. ADR added or updated when the change reflects a major architectural decision (see §19)
+10. Prompt changes reviewed per §7 when modifying files under `lib/openai/prompts/`
 
 ---
 
-## 18. Related Documents
+## 19. Architecture Decision Records (ADRs)
+
+Major architectural decisions must be documented as **Architecture Decision Records (ADRs)** under:
+
+```
+docs/decisions/
+```
+
+ADRs preserve **why** the team chose a direction—not only what was built. They help future contributors (including Build With Ascent learners) understand tradeoffs without re-litigating settled choices in every PR.
+
+### 19.1 When to Write an ADR
+
+Create or update an ADR when a decision:
+
+- Is **hard to reverse** (framework, database, auth provider, deployment platform)
+- Affects **multiple pillars** or cross-cutting concerns (research engine, safety layer)
+- Introduces a **new pattern** others must follow (RAG ingestion, streaming chat, RLS strategy)
+- Was debated among **meaningful alternatives** worth recording
+- Has **operational or compliance impact** (logging, PHI handling, citation requirements)
+
+Skip ADRs for routine feature work, bug fixes, or choices already covered by this document or [`ARCHITECTURE.md`](ARCHITECTURE.md) unless the decision materially changes them.
+
+### 19.2 File Naming
+
+Number ADRs sequentially with three digits and a short kebab-case slug:
+
+```
+docs/decisions/
+├── 001-use-nextjs.md
+├── 002-use-supabase.md
+├── 003-evidence-engine.md
+└── ...
+```
+
+| Rule | Example |
+|------|---------|
+| Three-digit prefix | `004-`, `005-` (pad with zeros) |
+| kebab-case slug | `use-supabase`, `evidence-engine` |
+| `.md` extension | Markdown only |
+| **Do not renumber** published ADRs | Mark superseded ADRs in status instead |
+
+### 19.3 ADR Template
+
+Copy this template for each new decision:
+
+```markdown
+# ADR {number}: {short title}
+
+**Status:** Proposed | Accepted | Deprecated | Superseded by ADR-00X  
+**Date:** YYYY-MM-DD  
+**Authors:** {names or roles}
+
+## Context
+
+<!-- What problem or forces led to this decision? Include constraints, requirements, and relevant background. -->
+
+## Decision
+
+<!-- What did we decide? State clearly and specifically. -->
+
+## Alternatives Considered
+
+<!-- What other options were evaluated? Briefly note why each was not chosen. -->
+
+| Alternative | Pros | Cons | Why not chosen |
+|-------------|------|------|----------------|
+| Option A | | | |
+| Option B | | | |
+
+## Consequences
+
+<!-- What becomes easier or harder? Include positive, negative, and neutral outcomes. -->
+
+**Positive:**
+-
+
+**Negative / tradeoffs:**
+-
+
+**Follow-ups:**
+- [ ] Actions, migrations, or docs updates required
+```
+
+### 19.4 Process
+
+1. Open a PR that adds `docs/decisions/00X-{slug}.md` with status **Proposed** (or **Accepted** if decided in the same PR).
+2. Link the ADR in the PR description when implementing the decision.
+3. If a later decision replaces this one, set status to **Superseded by ADR-00Y**—do not delete the original file.
+4. Reference ADRs from [`ARCHITECTURE.md`](ARCHITECTURE.md) when the decision affects system design.
+
+### 19.5 Starter ADRs (Recommended)
+
+These decisions align with the current stack and product direction; formalize them when convenient:
+
+| File | Topic |
+|------|--------|
+| `001-use-nextjs.md` | Next.js 15 App Router, server-first rendering |
+| `002-use-supabase.md` | Supabase Auth, Postgres, RLS, pgvector |
+| `003-evidence-engine.md` | Trusted-source RAG (PubMed, NIH, FDA, ClinicalTrials.gov) |
+
+---
+
+## 20. Related Documents
 
 | Document | Purpose |
 |----------|---------|
@@ -847,6 +1048,7 @@ A task is **done** when:
 | [`INFORMATION_ARCHITECTURE.md`](INFORMATION_ARCHITECTURE.md) | Routes, nav, feature map |
 | [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) | Visual and UX standards |
 | [`PRODUCT_STRATEGY.md`](PRODUCT_STRATEGY.md) | Product vision and pillars |
+| [`decisions/`](decisions/) | Architecture Decision Records |
 
 ---
 
@@ -854,5 +1056,7 @@ A task is **done** when:
 
 | Date | Change |
 |------|--------|
+| 2026-07-27 | Added Prompt Engineering Standards (§7) |
+| 2026-07-27 | Added Architecture Decision Records (ADRs) section |
 | 2026-07-27 | Reviewed; date updated |
 | 2026-07-23 | Initial engineering standards |
