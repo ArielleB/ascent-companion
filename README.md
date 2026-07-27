@@ -147,7 +147,8 @@ Ascent Companion extends that mission by combining community values with AI-powe
 |----------|-------------|
 | [`docs/PRD.md`](docs/PRD.md) | Product vision, scope, personas, success metrics |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | System design, data model, AI/RAG architecture |
-| [`docs/TECHNICAL_DESIGN.md`](docs/TECHNICAL_DESIGN.md) | Engineering standards and testing strategy |
+| [`docs/ENGINEERING_STANDARDS.md`](docs/ENGINEERING_STANDARDS.md) | Contributor contract: folder structure, git, PRs, reviews |
+| [`docs/TECHNICAL_DESIGN.md`](docs/TECHNICAL_DESIGN.md) | Patterns, security depth, state management |
 | [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) | Visual and UX design system |
 | [`ROADMAP.md`](ROADMAP.md) | Delivery milestones |
 
