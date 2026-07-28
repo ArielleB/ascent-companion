@@ -12,8 +12,6 @@ export async function getProfileByUserId(userId: string): Promise<Profile | null
     .maybeSingle()
 
   if (error) {
-    // TEMP: diagnose profile load failures
-    console.error("[getProfileByUserId]", error)
     throw new AppError("INTERNAL_ERROR", "Could not load profile.", 500)
   }
 

@@ -35,9 +35,6 @@ export async function signUpAction(
       return { error: error.message }
     }
 
-    // TEMP: diagnose unexpected signup failures
-    console.error("[signUpAction] unexpected error:", error)
-
     return { error: "Something went wrong. Please try again." }
   }
 

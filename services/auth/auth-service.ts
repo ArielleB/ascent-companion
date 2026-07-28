@@ -55,17 +55,10 @@ export async function signUpWithPassword(input: SignUpInput): Promise<SignUpResu
   })
 
   if (error) {
-    // TEMP: diagnose signup failures
-    console.error("[signUpWithPassword] supabase.auth.signUp error:", error)
     throw new AppError("AUTH_ERROR", mapAuthError(error.message), 400)
   }
 
   if (!data.user) {
-    // TEMP: diagnose missing user with no error
-    console.error("[signUpWithPassword] signUp returned no user:", {
-      user: data.user,
-      session: data.session,
-    })
     throw new AppError(
       "AUTH_ERROR",
       "Something went wrong. Please try again.",
