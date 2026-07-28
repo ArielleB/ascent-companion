@@ -1,20 +1,20 @@
 import type { Metadata } from "next"
 
 import { AuthShell } from "@/components/layout/auth-shell"
-import { AuthFormPlaceholder } from "@/features/auth/components/auth-form-placeholder"
+import { AuthForm } from "@/features/auth/components/auth-form"
 
 export const metadata: Metadata = {
   title: "Sign up",
   description: "Create your Ascent Companion account.",
 }
 
-export default function SignUpPage() {
+export default function SignupPage() {
   return (
     <AuthShell
-      title="Sign up"
-      description="Join Ascent Companion and start building a career path that fits your life."
+      title="Get started"
+      description="Create an account to access your personalized career dashboard."
     >
-      <AuthFormPlaceholder mode="signup" />
+      <AuthForm mode="signup" />
     </AuthShell>
   )
 }

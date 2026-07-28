@@ -1,12 +1,16 @@
 import Link from "next/link"
 
 import { AscentLogoLink } from "@/components/brand/ascent-logo"
+import { MarketingAuthActions } from "@/components/layout/marketing-auth-actions"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import { SkipLink } from "@/components/layout/skip-link"
-import { Button } from "@/components/ui/button"
-import { MARKETING_NAV_LINKS, ROUTES } from "@/lib/constants"
+import { MARKETING_NAV_LINKS } from "@/lib/constants"
+import { getAuthenticatedUser } from "@/services/auth/auth-service"
 
-export function MarketingHeader() {
+export async function MarketingHeader() {
+  const user = await getAuthenticatedUser()
+  const isAuthenticated = Boolean(user)
+
   return (
     <header className="sticky top-0 z-50 h-[var(--header-height)] border-b border-border/60 bg-background/90 supports-[backdrop-filter]:bg-background/80 supports-[backdrop-filter]:backdrop-blur-md">
       <SkipLink />
@@ -28,25 +32,12 @@ export function MarketingHeader() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-10 px-3"
-            render={<Link href={ROUTES.login} />}
-          >
-            Sign In
-          </Button>
-          <Button
-            size="sm"
-            className="h-10 px-4 shadow-sm hover:bg-[var(--ascent-brand-hover)]"
-            render={<Link href={ROUTES.signup} />}
-          >
-            Get Started
-          </Button>
-        </div>
+        <MarketingAuthActions
+          isAuthenticated={isAuthenticated}
+          className="hidden items-center gap-2 md:flex"
+        />
 
-        <MobileNav />
+        <MobileNav isAuthenticated={isAuthenticated} />
       </div>
     </header>
   )

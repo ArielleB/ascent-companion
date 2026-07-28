@@ -1,15 +1,17 @@
 import Link from "next/link"
 
+import { SignOutButton } from "@/features/auth/components/sign-out-button"
 import { Button } from "@/components/ui/button"
 import { APP_NAME, ROUTES } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 
 type AppShellProps = {
   children: React.ReactNode
+  displayName?: string | null
   className?: string
 }
 
-export function AppShell({ children, className }: AppShellProps) {
+export function AppShell({ children, displayName, className }: AppShellProps) {
   return (
     <div className={cn("flex min-h-svh flex-col bg-background", className)}>
       <header className="border-b border-border/60 bg-background/90 backdrop-blur-sm">
@@ -22,12 +24,15 @@ export function AppShell({ children, className }: AppShellProps) {
           </Link>
 
           <nav aria-label="App" className="flex items-center gap-2">
+            {displayName ? (
+              <span className="hidden text-sm text-muted-foreground sm:inline">
+                {displayName}
+              </span>
+            ) : null}
             <Button variant="ghost" size="sm" render={<Link href={ROUTES.dashboard} />}>
               Dashboard
             </Button>
-            <Button variant="outline" size="sm" disabled>
-              Sign out
-            </Button>
+            <SignOutButton />
           </nav>
         </div>
       </header>

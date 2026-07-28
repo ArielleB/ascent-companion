@@ -8,7 +8,32 @@ export const ROUTES = {
   login: "/login",
   signup: "/signup",
   dashboard: "/dashboard",
+  authCallback: "/auth/callback",
 } as const
+
+export const AUTH_ROUTES = [ROUTES.login, ROUTES.signup] as const
+
+export const PROTECTED_ROUTE_PREFIXES = [
+  "/dashboard",
+  "/career",
+  "/healthcare",
+  "/learning",
+  "/community",
+  "/library",
+  "/account",
+  "/build-with-ascent",
+  "/ask",
+] as const
+
+export function isProtectedRoute(pathname: string): boolean {
+  return PROTECTED_ROUTE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  )
+}
+
+export function isAuthRoute(pathname: string): boolean {
+  return AUTH_ROUTES.some((route) => pathname === route)
+}
 
 export const HOME_SECTIONS = {
   about: "about",

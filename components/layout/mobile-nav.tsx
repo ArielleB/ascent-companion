@@ -5,9 +5,14 @@ import { Menu, X } from "lucide-react"
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
-import { MARKETING_NAV_LINKS, ROUTES } from "@/lib/constants"
+import { MarketingAuthActions } from "@/components/layout/marketing-auth-actions"
+import { MARKETING_NAV_LINKS } from "@/lib/constants"
 
-export function MobileNav() {
+type MobileNavProps = {
+  isAuthenticated: boolean
+}
+
+export function MobileNav({ isAuthenticated }: MobileNavProps) {
   const [open, setOpen] = useState(false)
   const menuId = useId()
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -110,23 +115,12 @@ export function MobileNav() {
                 </Link>
               ))}
 
-              <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="h-11 w-full text-base"
-                  render={<Link href={ROUTES.login} onClick={close} />}
-                >
-                  Sign In
-                </Button>
-                <Button
-                  size="lg"
-                  className="h-11 w-full text-base shadow-sm hover:bg-[var(--ascent-brand-hover)]"
-                  render={<Link href={ROUTES.signup} onClick={close} />}
-                >
-                  Get Started
-                </Button>
-              </div>
+              <MarketingAuthActions
+                isAuthenticated={isAuthenticated}
+                layout="stacked"
+                onNavigate={close}
+                className="mt-4 border-t border-border pt-4"
+              />
             </nav>
           </div>
         </div>

@@ -10,6 +10,10 @@ import {
 } from "@/components/ui/card"
 import type { DashboardQuickAction, DashboardStat } from "@/types"
 
+type DashboardOverviewProps = {
+  displayName?: string | null
+}
+
 const PLACEHOLDER_STATS: DashboardStat[] = [
   {
     id: "conversations",
@@ -61,7 +65,9 @@ const ACTION_ICONS = {
   profile: Sparkles,
 } as const
 
-export function DashboardOverview() {
+export function DashboardOverview({ displayName }: DashboardOverviewProps) {
+  const greeting = displayName ? `Welcome back, ${displayName}` : "Welcome back"
+
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
       <section aria-labelledby="dashboard-greeting">
@@ -70,11 +76,11 @@ export function DashboardOverview() {
           id="dashboard-greeting"
           className="mt-1 font-heading text-3xl font-semibold tracking-tight sm:text-4xl"
         >
-          Welcome back
+          {greeting}
         </h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">
-          Your personalized career companion will live here. Authentication and
-          live data are coming in the next milestone.
+          Your personalized career companion lives here. Coaching chat and live
+          data will connect in upcoming milestones.
         </p>
       </section>
 
