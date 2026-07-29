@@ -19,8 +19,7 @@ Ascent Companion extends that mission into software by combining AI-assisted gui
 > *(Coming Soon)*
 
 | Landing Page | 
-|--------------|--------------|
-| ![Landing Page](docs/images/homepage.png) 
+| ![Landing Page](docs/images/Homepage.png) 
 
 
 ---
