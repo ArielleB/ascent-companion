@@ -1,104 +1,143 @@
 # Ascent Companion
 
-> An AI-powered platform helping women confidently navigate career growth, healthcare, and evidence-based research—with practical guidance, trustworthy resources, and workplace support.
+> AI-powered SaaS platform combining career coaching, healthcare navigation, and evidence-based research for women in technology.
+
+Built with **Next.js 15**, **TypeScript**, **Supabase**, **OpenAI**, and **Retrieval-Augmented Generation (RAG)** using modern AI-assisted development workflows with **Cursor** and **GitHub Copilot**.
 
 ---
 
-## Vision
+## About Ascent
 
-Ascent Companion empowers women to navigate the intersection of **career**, **healthcare**, and **personal development** with clarity and confidence. The platform combines AI-assisted coaching, plain-language education, and curated evidence-based resources—without replacing doctors, lawyers, or insurers.
+Ascent began as a community supporting women in technology navigating chronic illness and complex health journeys.
 
-### Three Pillars
-
-The product experience (including the homepage) is organized around:
-
-| Pillar | What it covers |
-|--------|----------------|
-| **Career** | Coaching, resume and interview prep, workplace accommodations, leadership, and sustainable professional growth |
-| **Healthcare** | Navigating the healthcare system, understanding concepts in plain language, organizing health information, insurance processes, and appeals |
-| **Research** | Surfacing trustworthy evidence, summarizing peer-reviewed literature, and linking to authoritative public sources |
+Ascent Companion extends that mission into software by combining AI-assisted guidance, evidence-based research, and modern engineering practices to help women confidently navigate career growth, healthcare, and workplace challenges.
 
 ---
 
-## What Ascent Companion Does
+# Screenshots
 
-- Explains healthcare concepts in **plain language**
-- Helps users **understand insurance processes** and appeals workflows
-- Surfaces **trustworthy, evidence-based resources**
-- **Summarizes peer-reviewed research** with clear attribution
-- Helps users **organize healthcare information**
-- Provides **career coaching** and **workplace guidance**
+> *(Coming Soon)*
 
-## What Ascent Companion Does Not Do
+| Landing Page | 
+|--------------|--------------|
+| ![Landing Page](docs/images/homepage.png) 
 
-Ascent Companion **does not** provide medical diagnosis, treatment recommendations, or individualized clinical advice. It **does not** submit insurance appeals, provide legal representation, or act as a licensed healthcare provider.
-
-> **Disclaimer:** Ascent Companion provides **educational information only** and is **not a substitute for professional medical advice**, diagnosis, or treatment. Always seek the advice of a qualified healthcare provider with questions about a medical condition. For emergencies, call your local emergency number immediately.
 
 ---
 
-## Features
+# Why I Built This
 
-### MVP (In Progress)
+After founding Ascent, I wanted to create technology that extends the community's impact beyond conversations.
+
+The goal is to build software that helps users:
+
+- navigate healthcare with confidence
+- understand complex information in plain language
+- advance their careers sustainably
+- access trustworthy evidence-based research
+- receive AI-assisted guidance with clear safety boundaries
+
+---
+
+# Vision
+
+Ascent Companion empowers women to navigate the intersection of **career**, **healthcare**, and **personal development** with clarity and confidence.
+
+The platform combines AI-assisted coaching, plain-language education, and curated evidence-based resources—without replacing doctors, lawyers, or insurers.
+
+---
+
+# Product Pillars
+
+| Pillar | Focus |
+|--------|-------|
+| Career | Coaching, leadership, interviews, accommodations, career growth |
+| Healthcare | Healthcare navigation, insurance, medical literacy |
+| Research | Evidence-based research, RAG, trusted public sources |
+
+---
+
+# Engineering Principles
+
+- AI responses grounded in trusted public sources
+- Human-readable citations and attribution
+- Clear AI safety boundaries
+- Modular architecture
+- Accessible user experience
+- Secure authentication
+- Production-ready engineering practices
+- Comprehensive documentation
+
+---
+
+# Current Features
+
+## MVP
 
 - AI Career Coach
 - Secure Authentication
-- Resource Library
 - Personalized Dashboard
+- Resource Library
 - Conversation History
-- Marketing homepage (Career pillar emphasis; Healthcare and Research pillars planned)
+- Marketing Homepage
 
-### Planned
+## Planned
 
-**Career**
-- Resume review and interview preparation
-- Workplace accommodation assistant
-- Career goal tracking
+### Career
 
-**Healthcare**
-- Healthcare navigation guides
-- Insurance and appeals explainers
-- Personal health information organizer (user-controlled)
+- Resume review
+- Interview preparation
+- Workplace accommodations
+- Career planning
 
-**Research**
-- Evidence-based resource discovery
-- Peer-reviewed research summaries with citations
-- RAG over trusted public sources (PubMed, NIH, FDA, and similar)
+### Healthcare
 
-**Platform**
-- Retrieval-Augmented Generation (RAG) with attribution
-- Community resource search
-- Mentor matching (post–V1)
+- Healthcare navigation
+- Insurance guidance
+- Appeals education
+- Personal health organizer
+
+### Research
+
+- PubMed / NIH / FDA RAG
+- Research summarization
+- Evidence citations
+
+### Platform
+
+- Community search
+- Mentor matching
+- AI recommendations
 
 ---
 
-## Technology Stack
+# Technology Stack
 
 | Layer | Technology |
 |-------|------------|
-| Frontend | Next.js 15 (App Router) |
+| Frontend | Next.js 15 |
 | Language | TypeScript |
 | Styling | Tailwind CSS |
-| UI Components | shadcn/ui |
-| Backend | Next.js API Routes / Server Actions |
-| Database | Supabase (PostgreSQL + pgvector) |
+| UI | shadcn/ui |
+| Backend | Next.js Server Actions |
+| Database | Supabase + PostgreSQL + pgvector |
 | Authentication | Supabase Auth |
 | AI | OpenAI Responses API |
 | Deployment | Vercel |
 
 ---
 
-## Project Goals
+# Project Goals
 
-- Build meaningful technology that supports women navigating career and health complexity
-- Deliver educational AI experiences with strong safety boundaries and clear disclaimers
-- Implement production-quality RAG over **trusted, publicly available sources** with copyright respect and attribution
-- Demonstrate modern, accessible SaaS engineering
-- Extend the Ascent community mission through scalable tools
+- Build meaningful AI products with measurable user impact
+- Deliver educational AI experiences with strong safety boundaries
+- Implement production-quality RAG using trusted public sources
+- Demonstrate modern SaaS engineering practices
+- Extend the Ascent community through scalable software
 
 ---
 
-## Repository Structure
+# Repository Structure
 
 ```
 app/
@@ -117,43 +156,39 @@ ROADMAP.md
 CHANGELOG.md
 ```
 
-See `docs/ARCHITECTURE.md` for system design and `docs/PRD.md` for product requirements.
+---
+
+# Documentation
+
+## 📚 Documentation
+
+- 📄 [Product Requirements](docs/PRD.md)
+- 🏗️ [System Architecture](docs/ARCHITECTURE.md)
+- 🎨 [Design System](docs/DESIGN_SYSTEM.md)
+- ⚙️ [Engineering Standards](docs/ENGINEERING_STANDARDS.md)
+- 🗺️ [Roadmap](ROADMAP.md)
+
 
 ---
 
-## Roadmap Summary
+# Roadmap
 
 | Milestone | Focus |
-|-----------|--------|
-| **MVP** | Auth, career coaching, dashboard, resource library, homepage |
-| **Beta** | Career tools + healthcare navigation basics + disclaimer/safety hardening |
-| **Version 1** | Research RAG (PubMed/NIH/FDA), insurance explainers, accommodations, health organizer |
-
-Full detail: [`ROADMAP.md`](ROADMAP.md)
+|-----------|-------|
+| MVP | Authentication, dashboard, AI coaching |
+| Beta | Career tools + healthcare navigation |
+| V1 | Research RAG, accommodations, health organizer |
 
 ---
 
-## About Ascent
+# Safety
 
-Ascent is a community dedicated to supporting women in technology navigating chronic illness and complex health journeys.
+Ascent Companion **does not** provide medical diagnosis, treatment recommendations, legal advice, or insurance representation.
 
-Ascent Companion extends that mission by combining community values with AI-powered guidance across **career**, **healthcare navigation**, and **evidence-based research**—always as education, never as clinical care.
-
----
-
-## Documentation
-
-| Document | Description |
-|----------|-------------|
-| [`docs/PRD.md`](docs/PRD.md) | Product vision, scope, personas, success metrics |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | System design, data model, AI/RAG architecture |
-| [`docs/ENGINEERING_STANDARDS.md`](docs/ENGINEERING_STANDARDS.md) | Contributor contract: folder structure, git, PRs, reviews |
-| [`docs/TECHNICAL_DESIGN.md`](docs/TECHNICAL_DESIGN.md) | Patterns, security depth, state management |
-| [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) | Visual and UX design system |
-| [`ROADMAP.md`](ROADMAP.md) | Delivery milestones |
+The platform provides educational information only and should never replace qualified professional guidance.
 
 ---
 
-## License
+# License
 
-This project is licensed under the MIT License.
+MIT
