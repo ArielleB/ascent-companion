@@ -14,12 +14,11 @@ Ascent Companion extends that mission into software by combining AI-assisted gui
 
 ---
 
-# Screenshots
+##  Screenshots
 
-> *(Coming Soon)*
+### Landing Page
 
-| Landing Page | 
-| ![Landing Page](docs/images/Homepage.png) 
+![Landing Page](docs/images/Homepage.png)
 
 
 ---
