@@ -41,11 +41,11 @@ flowchart TD
 
     API --> DB
 
-    DB --> VECTOR
-
     API --> CAREER
 
     API --> RESOURCES
+
+    DB --> VECTOR
 
     RESOURCES --> SOURCES
 ```
