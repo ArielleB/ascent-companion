@@ -8,6 +8,8 @@ The architecture emphasizes secure authentication, modular services, and Retriev
 
 ## High-Level Architecture
 
+The diagram below illustrates the planned MVP architecture and serves as the foundation for future platform capabilities as Ascent Companion evolves.
+
 ```mermaid
 flowchart TD
 
